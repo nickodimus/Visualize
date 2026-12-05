@@ -8,7 +8,47 @@ import {
   isBadTelemetryValue,
   parseArgs,
   parseStudioConfigFromHtml,
+  studioChromeArgs,
 } from "./check-studio.mjs";
+
+describe("check-studio — Chrome renderer switch (studioChromeArgs / VISUALIZE_ANGLE)", () => {
+  const DEFAULT_ARGS = [
+    "--allow-file-access-from-files",
+    "--font-render-hinting=none",
+    "--enable-webgl",
+    "--ignore-gpu-blocklist",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+  ];
+
+  it("keeps the software-rendering flags when VISUALIZE_ANGLE is unset or blank", () => {
+    assert.deepEqual(studioChromeArgs({}), DEFAULT_ARGS);
+    assert.deepEqual(studioChromeArgs({ VISUALIZE_ANGLE: "  " }), DEFAULT_ARGS);
+    assert.deepEqual(studioChromeArgs({ VISUALIZE_ANGLE: "swiftshader" }), DEFAULT_ARGS);
+  });
+
+  it("selects the host GPU for gl-egl and vulkan and drops the SwiftShader opt-in", () => {
+    const egl = studioChromeArgs({ VISUALIZE_ANGLE: "gl-egl" });
+    assert.ok(egl.includes("--use-angle=gl-egl"));
+    assert.ok(!egl.some((a) => a.includes("swiftshader")));
+    assert.ok(!egl.includes("--enable-features=Vulkan"));
+
+    const vk = studioChromeArgs({ VISUALIZE_ANGLE: " vulkan " });
+    assert.ok(vk.includes("--use-angle=vulkan"));
+    assert.ok(vk.includes("--enable-features=Vulkan"));
+    assert.ok(!vk.some((a) => a.includes("swiftshader")));
+  });
+
+  it("rejects an unknown backend with a RangeError that names the allowed values", () => {
+    assert.throws(() => studioChromeArgs({ VISUALIZE_ANGLE: "metal" }), (e) => {
+      assert.ok(e instanceof RangeError);
+      assert.match(e.message, /swiftshader, gl-egl, vulkan/);
+      assert.match(e.message, /"metal"/);
+      return true;
+    });
+  });
+});
 
 describe("check-studio — Telemetry Hygiene (isBadTelemetryValue)", () => {
   it("catches blank, whitespace-only, question-mark placeholders, and NaN/undefined/Infinity", () => {

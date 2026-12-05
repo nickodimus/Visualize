@@ -359,20 +359,39 @@ export function parseArgs(argv) {
   return { file, shotsDir, fast, allSteps };
 }
 
+export const STUDIO_ANGLE_BACKENDS = ["swiftshader", "gl-egl", "vulkan"];
+
+// Chrome flags for the studio gate. Software rendering (SwiftShader) stays the default, so
+// pixels match on every machine and the gate runs on runners with no GPU. Setting
+// VISUALIZE_ANGLE=gl-egl (or vulkan) renders on the host GPU instead, which is much faster
+// on a small CPU. Screenshots then depend on the GPU and driver.
+export function studioChromeArgs(env = process.env) {
+  const backend = String(env?.VISUALIZE_ANGLE ?? "").trim() || "swiftshader";
+  if (!STUDIO_ANGLE_BACKENDS.includes(backend)) {
+    throw new RangeError(
+      `VISUALIZE_ANGLE must be one of ${STUDIO_ANGLE_BACKENDS.join(", ")} (got ${JSON.stringify(backend)}).`,
+    );
+  }
+  const args = [
+    "--allow-file-access-from-files",
+    "--font-render-hinting=none",
+    "--enable-webgl",
+    "--ignore-gpu-blocklist",
+    "--use-gl=angle",
+    `--use-angle=${backend}`,
+  ];
+  if (backend === "swiftshader") args.push("--enable-unsafe-swiftshader");
+  if (backend === "vulkan") args.push("--enable-features=Vulkan");
+  return args;
+}
+
 async function launchStudioChrome() {
+  const args = studioChromeArgs();
   try {
     return await puppeteer.launch({
       executablePath: chromePath(),
       headless: true,
-      args: [
-        "--allow-file-access-from-files",
-        "--font-render-hinting=none",
-        "--enable-webgl",
-        "--ignore-gpu-blocklist",
-        "--use-gl=angle",
-        "--use-angle=swiftshader",
-        "--enable-unsafe-swiftshader",
-      ],
+      args,
     });
   } catch (e) {
     const hint =

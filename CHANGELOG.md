@@ -2,6 +2,10 @@
 
 One version covers the kit and the skill (`package.json` `version` and `SKILL.md` `metadata.version` move together). Each entry names the failure that caused it, so the reason for a rule is never lost.
 
+## Unreleased
+
+- **The studio gate can render on the host GPU (`VISUALIZE_ANGLE`).** `check-studio.mjs` hard-coded software WebGL (SwiftShader). On a 2-core laptop the turbofan flagship's gate was still running after 13 minutes with the GPU process pinned on every core, while the machine's own GPU sat idle. `VISUALIZE_ANGLE=gl-egl` or `vulkan` now selects the host GPU; unset keeps SwiftShader exactly as before, and an unknown value throws a `RangeError`. The flags come from an exported `studioChromeArgs()` with unit tests.
+
 ## [3.2.0] (2026-12-02) — Real-World Reference Grounding & Adversarial Fresh-Context Verifiers
 
 Building a complex aerospace cutaway (`raptor-engine`) exposed a **Geometry–Physics Crack** in v3.1: without a mandatory reference-grounding step, the builder defaulted to a tidy symmetric textbook schematic instead of the real asymmetric hardware layout; Verifier 1 audited `model.mjs` and text without seeing the PNG screenshots, while Verifier 2 audited only design hygiene (silhouettes, overlaps, contrast) without checking real-world engineering anatomy. 3.2.0 closes that gap permanently across the skill, review harness, and QA manuals.

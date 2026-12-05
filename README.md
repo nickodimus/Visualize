@@ -231,7 +231,7 @@ node scripts/check-studio.mjs dist/turbofan-studio.html --shots /tmp/shots --fas
 |---|---|---|
 | **[Claude Code](https://code.claude.com/docs/en/overview)**, **[Codex](https://developers.openai.com/codex/skills)**, or **[Antigravity](https://antigravity.google)** | Running the skill | Follows the open Agent Skills format; tested across all three. |
 | **Node.js 24+** | Builds & checks | Runs TypeScript directly via native type stripping. |
-| **Chrome or Chromium** | Visual & runtime QA | Auto-detected on macOS, Linux, and Windows (`CHROME_PATH` override supported). |
+| **Chrome or Chromium** | Visual & runtime QA | Auto-detected on macOS, Linux, and Windows (`CHROME_PATH` override supported). Software-rendered by default; set `VISUALIZE_ANGLE=gl-egl` to use the host GPU. |
 | **~90 MB (once)** | Offline voiceover | Kokoro TTS downloads once on first narration run, then runs 100% offline. |
 
 ## Limits

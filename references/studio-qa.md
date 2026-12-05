@@ -79,6 +79,14 @@ node <dir>/build.mjs && node scripts/check-studio.mjs dist/<slug>.html --shots <
   - `mid-focus.png`
   - `final-step.png`
 
+**Renderer (`VISUALIZE_ANGLE`):** the gate renders with software WebGL (SwiftShader) by default, so screenshots match on every machine and the gate runs where there is no GPU. On a small CPU that is slow. Set `VISUALIZE_ANGLE=gl-egl` (or `vulkan`) to render on the host GPU instead:
+
+```bash
+VISUALIZE_ANGLE=gl-egl node scripts/check-studio.mjs dist/<slug>.html --shots <dir>/shots
+```
+
+Screenshots then depend on the GPU and driver, so use the same setting for every gate run of one page. Any other value is rejected.
+
 ---
 
 ## Stage 4 — MANDATORY 2 Parallel Fresh-Context Final Verifiers (Zero Self-Review)
